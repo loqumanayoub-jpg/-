@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="520" height="138" viewBox="0 0 520 138" role="img" aria-labelledby="title desc">
-  <title id="title">Douceurs du Ramadan</title>
-  <desc id="desc">Un croissant émeraude, une pâtisserie stylisée et le nom Douceurs du Ramadan</desc>
+  <title id="title">حلويات رمضان</title>
+  <desc id="desc">هلال أخضر واسم حلويات رمضان</desc>
   <rect width="520" height="138" rx="18" fill="#0a0a0a"/>
   <g transform="translate(18 15)">
     <circle cx="54" cy="52" r="43" fill="#00c56b"/>
@@ -12,8 +12,7 @@
     <path d="M67 89v7m-7 0h14" fill="none" stroke="#00c56b" stroke-width="3" stroke-linecap="round"/>
     <path d="M20 86l3 6 6 2-6 2-3 6-2-6-6-2 6-2z" fill="#00c56b"/>
   </g>
-  <text x="498" y="61" fill="#fff" font-family="'Playfair Display',Georgia,serif" font-size="31" font-weight="700" text-anchor="end">Douceurs du</text>
-  <text x="498" y="96" fill="#fff" font-family="'Playfair Display',Georgia,serif" font-size="31" font-weight="700" text-anchor="end">Ramadan</text>
-  <path d="M254 105h238" stroke="#00c56b" stroke-opacity=".5" stroke-width="1"/>
-  <text x="498" y="125" fill="#f5f5f5" font-family="'Plus Jakarta Sans',Arial,sans-serif" font-size="11" font-weight="500" text-anchor="end">Des saveurs en héritage, préparées avec amour</text>
+  <text x="498" y="75" fill="#fff" font-family="'Reem Kufi',sans-serif" font-size="41" font-weight="700" text-anchor="end" direction="rtl" unicode-bidi="plaintext">حلويات رمضان</text>
+  <path d="M150 91h342" stroke="#00c56b" stroke-opacity=".5" stroke-width="1"/>
+  <text x="498" y="122" fill="#f5f5f5" font-family="'Cairo',Arial,sans-serif" font-size="17" font-weight="600" text-anchor="end" direction="rtl" unicode-bidi="plaintext">حلاوة كتجمعنا ف رمضان</text>
 </svg>

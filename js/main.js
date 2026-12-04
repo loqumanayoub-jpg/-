@@ -14,12 +14,12 @@
     menuToggle.addEventListener("click", () => {
       const open = menuToggle.getAttribute("aria-expanded") !== "true";
       menuToggle.setAttribute("aria-expanded", String(open));
-      menuToggle.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu");
+      menuToggle.setAttribute("aria-label", open ? "سدّ القائمة" : "حلّ القائمة");
       nav.classList.toggle("open", open);
     });
     nav.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
       menuToggle.setAttribute("aria-expanded", "false");
-      menuToggle.setAttribute("aria-label", "Ouvrir le menu");
+      menuToggle.setAttribute("aria-label", "حلّ القائمة");
       nav.classList.remove("open");
     }));
   }
@@ -38,6 +38,13 @@
   } else {
     revealItems.forEach((item) => item.classList.add("is-visible"));
   }
+
+  document.querySelectorAll(".photo-art img").forEach((image) => {
+    image.addEventListener("error", () => {
+      image.hidden = true;
+      image.parentElement.classList.add("image-fallback");
+    }, { once: true });
+  });
 
   const parallaxElements = document.querySelectorAll("[data-parallax]");
   if (parallaxElements.length && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -61,7 +68,7 @@
   const glow = document.querySelector(".cursor-glow");
   if (glow && window.matchMedia("(pointer: fine)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     window.addEventListener("pointermove", (event) => {
-      glow.style.left = `${event.clientX}px`;
+      glow.style.insetInlineStart = `${window.innerWidth - event.clientX}px`;
       glow.style.top = `${event.clientY}px`;
     }, { passive: true });
   }
@@ -82,7 +89,7 @@
     if (!track) return;
     const card = track.querySelector(".sweet-card");
     const distance = card ? card.getBoundingClientRect().width + 20 : 280;
-    track.scrollBy({ left: button.dataset.slide === "next" ? distance : -distance, behavior: "smooth" });
+    track.scrollBy({ left: button.dataset.slide === "next" ? -distance : distance, behavior: "smooth" });
   }));
 
   const countdown = document.querySelector("[data-countdown]");
@@ -94,23 +101,18 @@
       seconds: countdown.querySelector("[data-seconds]")
     };
     const note = document.querySelector("[data-countdown-note]");
-    const nextRamadanStart = () => {
-      const now = Date.now();
-      const estimate = new Date(Date.UTC(2027, 1, 8, 18));
-      const lunarYear = 354.367 * 86400000;
-      while (estimate.getTime() <= now) estimate.setTime(estimate.getTime() + lunarYear);
-      return estimate;
-    };
-    const target = nextRamadanStart();
-    const format = new Intl.NumberFormat("fr-FR");
+    const estimate = new Date(Date.UTC(2027, 1, 8, 18));
+    const lunarYear = 354.367 * 86400000;
+    while (estimate.getTime() <= Date.now()) estimate.setTime(estimate.getTime() + lunarYear);
+    const target = estimate.getTime();
+    const format = new Intl.NumberFormat("en-US");
     const tick = () => {
-      const remaining = Math.max(0, target.getTime() - Date.now());
-      const days = Math.floor(remaining / 86400000);
-      parts.days.textContent = format.format(days);
+      const remaining = Math.max(0, target - Date.now());
+      parts.days.textContent = format.format(Math.floor(remaining / 86400000));
       parts.hours.textContent = format.format(Math.floor((remaining / 3600000) % 24));
       parts.minutes.textContent = format.format(Math.floor((remaining / 60000) % 60));
       parts.seconds.textContent = format.format(Math.floor((remaining / 1000) % 60));
-      if (remaining === 0 && note) note.textContent = "Le Ramadan est arrivé. Nous vous souhaitons un mois lumineux !";
+      if (remaining === 0 && note) note.textContent = "رمضان مبارك! الله يدخلو عليكم بالصحة.";
     };
     tick();
     window.setInterval(tick, 1000);
@@ -126,60 +128,50 @@
         email.reportValidity();
         return;
       }
-      message.textContent = "Merci pour votre inscription ! Ceci est une démonstration : votre adresse n’a été transmise à aucun service.";
+      message.textContent = "شكراً! هاد التسجيل غير للتجربة، والإيميل ديالك ما تصيفط لحتى جهة.";
       newsletter.reset();
     });
   }
 
   const menuGrid = document.querySelector("#menu-grid");
   if (menuGrid) {
-    const cards = Array.from(menuGrid.querySelectorAll(".menu-card"));
-    const search = document.querySelector("#sweet-search");
-    const emptyState = document.querySelector("#empty-state");
-    let activeFilter = "all";
-    const applyFilters = () => {
-      const query = (search.value || "").trim().toLocaleLowerCase("fr");
-      let shown = 0;
-      cards.forEach((card) => {
-        const categoryMatches = activeFilter === "all" || card.dataset.category === activeFilter;
-        const nameMatches = (card.dataset.name || "").toLocaleLowerCase("fr").includes(query);
-        const visible = categoryMatches && nameMatches;
-        card.hidden = !visible;
-        if (visible) shown++;
-      });
-      emptyState.hidden = shown !== 0;
-    };
-    document.querySelectorAll("[data-filter]").forEach((button) => button.addEventListener("click", () => {
-      activeFilter = button.dataset.filter;
-      document.querySelectorAll("[data-filter]").forEach((filterButton) => {
-        const selected = filterButton === button;
-        filterButton.classList.toggle("active", selected);
-        filterButton.setAttribute("aria-pressed", String(selected));
-      });
-      applyFilters();
-    }));
-    search.addEventListener("input", applyFilters);
-
+    const addButtons = Array.from(menuGrid.querySelectorAll(".add-to-cart"));
+    const products = new Map(addButtons.map((button) => [button.dataset.name, {
+      name: button.dataset.name,
+      price: Number(button.dataset.price),
+      image: button.dataset.image
+    }]));
+    const aliases = new Map([
+      ["Chebakia", "الشباكية"],
+      ["Briouates", "البريوات"],
+      ["M'hanncha", "المحنشة"],
+      ["Blighat au sésame", "بليغات بالزنجلان"]
+    ]);
     const cartItems = document.querySelector("[data-cart-items]");
     const cartCount = document.querySelector("[data-cart-count]");
     const cartTotal = document.querySelector("[data-cart-total]");
     const storageKey = "ramadanSweetsCart";
+    const formatNumber = new Intl.NumberFormat("en-US");
     let cart = [];
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
-      if (Array.isArray(saved)) cart = saved.filter((item) =>
-        item && typeof item.name === "string" && Number.isFinite(item.price) && Number.isInteger(item.quantity) && item.quantity > 0
-      );
+      if (Array.isArray(saved)) {
+        cart = saved.flatMap((item) => {
+          if (!item || typeof item.name !== "string" || !Number.isInteger(item.quantity) || item.quantity < 1) return [];
+          const name = aliases.get(item.name) || item.name;
+          const product = products.get(name);
+          return product ? [{ ...product, quantity: item.quantity }] : [];
+        });
+      }
     } catch (error) {
-      console.warn("Impossible de lire le panier enregistré.", error);
+      console.warn("ما قدرناش نقراو السلة المحفوظة.", error);
     }
 
-    const formatNumber = new Intl.NumberFormat("fr-FR");
     const saveCart = () => {
       try {
         localStorage.setItem(storageKey, JSON.stringify(cart));
       } catch (error) {
-        console.warn("Impossible d’enregistrer le panier dans ce navigateur.", error);
+        console.warn("ما قدرناش نحفظو السلة فهاد المتصفح.", error);
       }
     };
     const renderCart = () => {
@@ -188,37 +180,61 @@
       cartCount.textContent = formatNumber.format(count);
       cartTotal.textContent = formatNumber.format(total);
       if (cart.length === 0) {
-        cartItems.innerHTML = '<p class="cart-empty">Votre panier est vide. Choisissez une douceur ✦</p>';
+        cartItems.replaceChildren(Object.assign(document.createElement("p"), {
+          className: "cart-empty",
+          textContent: "السلة ديالك خاوية"
+        }));
         return;
       }
       cartItems.replaceChildren(...cart.map((item, index) => {
         const row = document.createElement("div");
         row.className = "cart-line";
+        const image = document.createElement("img");
+        image.src = item.image;
+        image.alt = "";
+        image.width = 72;
+        image.height = 72;
+        image.loading = "lazy";
+        image.decoding = "async";
+        const details = document.createElement("div");
+        details.className = "cart-line-details";
         const label = document.createElement("strong");
-        label.textContent = `${item.name} × ${formatNumber.format(item.quantity)}`;
+        label.textContent = item.name;
         const price = document.createElement("span");
-        price.textContent = `${formatNumber.format(item.price * item.quantity)} DH`;
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.textContent = "Retirer";
-        remove.setAttribute("aria-label", `Retirer ${item.name} du panier`);
-        remove.addEventListener("click", () => {
-          cart.splice(index, 1);
-          saveCart();
-          renderCart();
-        });
-        row.append(label, price, remove);
+        price.textContent = `${formatNumber.format(item.price * item.quantity)} درهم`;
+        details.append(label, price);
+        const controls = document.createElement("div");
+        controls.className = "quantity-controls";
+        const decrease = document.createElement("button");
+        decrease.type = "button";
+        decrease.textContent = "−";
+        decrease.setAttribute("aria-label", `نقص وحدة من ${item.name}`);
+        decrease.addEventListener("click", () => changeQuantity(index, -1));
+        const quantity = document.createElement("span");
+        quantity.textContent = formatNumber.format(item.quantity);
+        const increase = document.createElement("button");
+        increase.type = "button";
+        increase.textContent = "+";
+        increase.setAttribute("aria-label", `زيد وحدة من ${item.name}`);
+        increase.addEventListener("click", () => changeQuantity(index, 1));
+        controls.append(decrease, quantity, increase);
+        row.append(image, details, controls);
         return row;
       }));
     };
-    document.querySelectorAll(".add-to-cart").forEach((button) => button.addEventListener("click", () => {
-      const item = cart.find((entry) => entry.name === button.dataset.name);
-      if (item) item.quantity++;
-      else cart.push({ name: button.dataset.name, price: Number(button.dataset.price), quantity: 1 });
+    const changeQuantity = (index, amount) => {
+      cart[index].quantity += amount;
+      if (cart[index].quantity <= 0) cart.splice(index, 1);
       saveCart();
       renderCart();
-      button.innerHTML = "Ajouté au panier <span>✓</span>";
-      window.setTimeout(() => { button.innerHTML = 'Ajouter au panier <span>＋</span>'; }, 1100);
+    };
+
+    addButtons.forEach((button) => button.addEventListener("click", () => {
+      const item = cart.find((entry) => entry.name === button.dataset.name);
+      if (item) item.quantity++;
+      else cart.push({ ...products.get(button.dataset.name), quantity: 1 });
+      saveCart();
+      renderCart();
     }));
     document.querySelector("[data-cart-clear]").addEventListener("click", () => {
       cart = [];
@@ -226,6 +242,19 @@
       renderCart();
     });
     renderCart();
+
+    const speechStatus = document.querySelector("[data-speech-status]");
+    document.querySelectorAll("[data-speak]").forEach((button) => button.addEventListener("click", () => {
+      if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        speechStatus.textContent = "التلفون ولا المتصفح ديالك ما كيدعمش القراءة بالصوت.";
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(`${button.dataset.name}، الثمن ${button.dataset.price} درهم`);
+      utterance.lang = "ar-SA";
+      window.speechSynthesis.speak(utterance);
+      speechStatus.textContent = "";
+    }));
   }
 
   const copyButton = document.querySelector("[data-copy-caption]");
@@ -235,7 +264,7 @@
       const feedback = document.querySelector(".copy-feedback");
       try {
         await navigator.clipboard.writeText(caption);
-        feedback.textContent = "La légende a été copiée.";
+        feedback.textContent = "تنسخ الكلام.";
       } catch (error) {
         const textarea = document.createElement("textarea");
         textarea.value = caption;
@@ -246,7 +275,7 @@
         textarea.select();
         const copied = document.execCommand("copy");
         textarea.remove();
-        feedback.textContent = copied ? "La légende a été copiée." : "La copie automatique a échoué. Sélectionnez le texte et copiez-le manuellement.";
+        feedback.textContent = copied ? "تنسخ الكلام." : "ما قدرناش ننسخو الكلام. اختارو ونسخوه.";
       }
       window.setTimeout(() => { feedback.textContent = ""; }, 3000);
     });
@@ -255,18 +284,18 @@
   const shareButton = document.querySelector("[data-share]");
   if (shareButton) {
     shareButton.addEventListener("click", async () => {
-      const shareData = { title: "Douceurs du Ramadan", text: "Les soirées du Ramadan ont un goût de retrouvailles 🌙", url: window.location.href };
+      const shareData = { title: "حلويات رمضان", text: "حلاوة رمضان كتجمعنا 🌙", url: window.location.href };
       if (navigator.share) {
         try { await navigator.share(shareData); } catch (error) {
-          if (error.name !== "AbortError") console.warn("Impossible de partager le lien.", error);
+          if (error.name !== "AbortError") console.warn("ما قدرناش نشاركو الرابط.", error);
         }
       } else {
         const feedback = document.querySelector(".share-note");
         try {
           await navigator.clipboard.writeText(window.location.href);
-          feedback.textContent = "Le lien de cette page a été copié.";
+          feedback.textContent = "تنسخ الرابط.";
         } catch (error) {
-          feedback.textContent = "Copiez l’adresse de la page depuis la barre du navigateur pour la partager.";
+          feedback.textContent = "نسخ الرابط من العنوان لفوق وشاركو.";
         }
       }
     });
